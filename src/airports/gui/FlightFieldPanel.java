@@ -18,9 +18,9 @@ public class FlightFieldPanel extends JPanel {
 			durationField = new JTextField(4);
 	private JButton addButton = new JButton("Add");
 	private JLabel errorLabel = new JLabel("");
-	private MainWindow owner;
+	private InOutTab owner;
 	
-	public FlightFieldPanel(MainWindow owner) {
+	public FlightFieldPanel(InOutTab owner) {
 		this.owner = owner;
 		
 		setLayout(new GridLayout(3, 1));

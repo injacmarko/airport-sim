@@ -28,9 +28,9 @@ public class DataDisplayPanel extends JPanel {
 	JList<Flight> depList = new JList<>(departuresDisplay),
 			arrList = new JList<>(arrivalsDisplay);
 	
-	private MainWindow owner;
+	private InOutTab owner;
 	
-	public DataDisplayPanel(MainWindow owner) {
+	public DataDisplayPanel(InOutTab owner) {
 		this.owner = owner;
 		
 		setLayout(new GridLayout(1, 2));

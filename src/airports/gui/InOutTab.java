@@ -15,14 +15,14 @@ import javax.swing.ListModel;
 import airports.data.Airport;
 import airports.data.Flight;
 
-public class MainWindow extends JFrame {
+public class InOutTab extends JPanel {
 	ArrayList<Airport> airports = new ArrayList<>();
 	DataDisplayPanel dataPanel = new DataDisplayPanel(this);
 	
-	public MainWindow() {
-		setBounds(500, 200, 1000, 500);
-		setTitle("Airports");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	public InOutTab(ArrayList<Airport> airports) {
+		this.airports = airports;
+		
+		setLayout(new BorderLayout());
 		
 		JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		
@@ -33,11 +33,5 @@ public class MainWindow extends JFrame {
 		
 		dataPanel.setPreferredSize(new Dimension(500, 0));
 		add(dataPanel, BorderLayout.EAST);
-		
-		setVisible(true);
-	}
-	
-	public static void main(String args[]) {
-		new MainWindow();
 	}
 }

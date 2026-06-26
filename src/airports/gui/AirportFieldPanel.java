@@ -17,9 +17,9 @@ public class AirportFieldPanel extends JPanel {
 			xField = new JTextField(4), yField = new JTextField(4);
 	private JButton addButton = new JButton("Add");
 	private JLabel errorLabel = new JLabel("");
-	private MainWindow owner;
+	private InOutTab owner;
 	
-	public AirportFieldPanel(MainWindow owner) {
+	public AirportFieldPanel(InOutTab owner) {
 		this.owner = owner;
 		
 		setLayout(new GridLayout(3, 1));
