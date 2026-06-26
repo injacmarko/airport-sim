@@ -1,6 +1,7 @@
 package airports.gui;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -16,10 +17,10 @@ import airports.data.Flight;
 
 public class MainWindow extends JFrame {
 	ArrayList<Airport> airports = new ArrayList<>();
-	JPanel dataPanel = new JPanel();
+	DataDisplayPanel dataPanel = new DataDisplayPanel(this);
 	
 	public MainWindow() {
-		setBounds(500, 200, 800, 500);
+		setBounds(500, 200, 1000, 500);
 		setTitle("Airports");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		
@@ -28,7 +29,10 @@ public class MainWindow extends JFrame {
 		inputPanel.add(new AirportFieldPanel(this));
 		inputPanel.add(new FlightFieldPanel(this));
 		
-		add(inputPanel);
+		add(inputPanel, BorderLayout.CENTER);
+		
+		dataPanel.setPreferredSize(new Dimension(500, 0));
+		add(dataPanel, BorderLayout.EAST);
 		
 		setVisible(true);
 	}

@@ -17,7 +17,15 @@ public class Airport {
 		this.y = y;
 	}
 	
-	public String code() {
+	public ArrayList<Flight> getDepartures() {
+		return departures;
+	}
+
+	public ArrayList<Flight> getArrivals() {
+		return arrivals;
+	}
+	
+	public String getCode() {
 		return code;
 	}
 	
@@ -35,7 +43,7 @@ public class Airport {
 		if (obj == this) return true;
 		if (!(obj instanceof Airport)) return false;
 		Airport a = (Airport)obj;
-		return name.equals(a.name) || code.equals(a.code) || x == a.x || y == a.y;
+		return name.equals(a.name) || code.equals(a.code) || (x == a.x && y == a.y);
 	}
 	
 	@Override

@@ -55,32 +55,17 @@ public class FlightFieldPanel extends JPanel {
 		try {
 			errorLabel.setText("");
 			errorLabel.revalidate();
-			String codeFrom = departingField.getText(),
-					codeTo = arrivingField.getText();
+			String codeFrom = departingField.getText().toUpperCase(),
+					codeTo = arrivingField.getText().toUpperCase();
 			if (codeFrom.length() != 3 || codeTo.length() != 3) throw new Exception("Invalid airport codes!");
+			if (codeFrom.equals(codeTo)) throw new Exception("Cannot create flight to the same airport!");
 			int h = Integer.parseInt(hrsField.getText()),
 					m = Integer.parseInt(minsField.getText()),
 					duration = Integer.parseInt(durationField.getText());
 			if (h < 0 || h > 23 || m < 0 || m > 59) throw new Exception("Invalid time!");
 			if (duration < 0) throw new Exception("Invalid duration!");
-			Airport from = null, to = null;
-			int found = 0;
-			for (Airport a : owner.airports) {
-				if (a.code() == codeFrom) {
-					from = a;
-					found++;
-				}
-				if (a.code() == codeTo) {
-					to = a;
-					found++;
-				}
-				if (found == 2) break;
-			}
-			if (from == null || to == null) throw new Exception("Invalid airport codes!");
 			
-			Flight newFlight = new Flight(from, to, h, m, duration);
-			from.addDeparture(newFlight);
-			to.addArrival(newFlight);
+			owner.dataPanel.addFlight(codeFrom, codeTo, h, m, duration);
 			
 			departingField.setText("");
 			arrivingField.setText("");

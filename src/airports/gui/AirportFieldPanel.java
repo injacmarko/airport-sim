@@ -1,6 +1,7 @@
 package airports.gui;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 
@@ -12,7 +13,7 @@ import javax.swing.JTextField;
 import airports.data.Airport;
 
 public class AirportFieldPanel extends JPanel {
-	private JTextField nameField = new JTextField(25), codeField = new JTextField(3),
+	private JTextField nameField = new JTextField(15), codeField = new JTextField(3),
 			xField = new JTextField(4), yField = new JTextField(4);
 	private JButton addButton = new JButton("Add");
 	private JLabel errorLabel = new JLabel("");
@@ -61,11 +62,8 @@ public class AirportFieldPanel extends JPanel {
 			if (y > 90 || y < -90) throw new Exception("Y value has to be between -90 and 90!");
 			
 			Airport newAirport = new Airport(name, code, x, y);
-			for (Airport a : owner.airports) {
-				if (a.equals(newAirport)) throw new Exception("Airport info overlaps with an existing one!");
-			}
+			owner.dataPanel.addAirport(newAirport);
 			
-			owner.airports.add(newAirport);
 			nameField.setText("");
 			codeField.setText("");
 			xField.setText("");
