@@ -82,9 +82,13 @@ public class DataDisplayPanel extends JPanel {
 		if (y > 90 || y < -90) throw new Exception("Y value has to be between -90 and 90!");
 		
 		Airport a = new Airport(name, code, x, y);
-		if (owner.airports.contains(a)) throw new Exception("Airport info overlaps with an existing one!");
-		owner.airports.add(a);
-		airportsDisplay.addElement(a);
+		if (!owner.airports.contains(a)) {
+			for (Airport el : owner.airports) {
+				if (a.overlaps(el)) throw new Exception("Airport info overlaps with existing one!");
+			}
+			owner.airports.add(a);
+			airportsDisplay.addElement(a);
+		}
 	}
 	
 	public void addFlight(String codeFrom, String codeTo, int h, int m, int duration) throws Exception {
@@ -110,7 +114,7 @@ public class DataDisplayPanel extends JPanel {
 		if (from == null || to == null) throw new Exception("Invalid airport codes!");
 		
 		Flight f = new Flight(from, to, h, m, duration);
-		from.addDeparture(f);
-		to.addArrival(f);
+		if (!from.getDepartures().contains(f)) from.addDeparture(f);
+		if (!to.getArrivals().contains(f)) to.addArrival(f);
 	}
 }

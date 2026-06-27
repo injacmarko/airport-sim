@@ -1,9 +1,12 @@
 package airports.gui.dataIO;
 
 import java.awt.Color;
+import java.awt.GridLayout;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
 
@@ -11,21 +14,31 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
 
+import airports.data.Airport;
+import airports.data.Flight;
+
 public class ImportExportPanel extends JPanel {
-	JButton importButton = new JButton("Import"), helpButton = new JButton("Help");
+	JButton importButton = new JButton("Import"), helpButton = new JButton("Help"),
+			exportButton = new JButton("Export");
 	JLabel errorLabel = new JLabel("");
 	InOutTab owner;
 	
 	public ImportExportPanel(InOutTab owner) {
 		this.owner = owner;
 		
+		setLayout(new GridLayout(2, 1));
+		
 		importButton.addActionListener((ae) -> {
 			importFile();
+		});
+		exportButton.addActionListener((ae) -> {
+			exportFile();
 		});
 		helpButton.addActionListener((ae) -> {
 			FormatHelpDialog fhd = new FormatHelpDialog();
@@ -34,31 +47,41 @@ public class ImportExportPanel extends JPanel {
 		
 		errorLabel.setForeground(Color.RED);
 		
-		add(new JLabel("Import data from file:"));
-		add(importButton);
-		add(helpButton);
-		add(errorLabel);
+		JPanel importPanel = new JPanel();
+		importPanel.add(new JLabel("Import data from file:"));
+		importPanel.add(importButton);
+		importPanel.add(helpButton);
+		importPanel.add(errorLabel);
+		
+		JPanel exportPanel = new JPanel();
+		exportPanel.add(new JLabel("Export data to file:"));
+		exportPanel.add(exportButton);
+		
+		add(importPanel);
+		add(exportPanel);
 	}
 	
 	private void importFile() {
 		try {
 			errorLabel.setText("");
 			JFileChooser fileChooser = new JFileChooser();
+
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON Files", "json"));
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+			fileChooser.setAcceptAllFileFilterUsed(false);
 			
 			int result = fileChooser.showOpenDialog(null);
 	
 			if (result != JFileChooser.APPROVE_OPTION) return;
 			
 			File file = fileChooser.getSelectedFile();
-			if (file.getName().endsWith(".csv")) getCSVData(file);
-			else if (file.getName().endsWith(".json")) getJSONData(file);
+			if (file.getName().endsWith(".csv")) importCSV(file);
+			else if (file.getName().endsWith(".json")) importJSON(file);
 			else throw new Exception("Invalid file type!");
 			
 		} catch (JsonSyntaxException e) {
 			errorLabel.setText("Invalid JSON format!");
-		} catch (JsonIOException e) {
-			errorLabel.setText("Error opening file!");
-		} catch (IOException e) {
+		} catch (IOException | JsonIOException e) {
 			errorLabel.setText("Error opening file!");
 		} catch (FileFormatException e) {
 			StringBuilder sb = new StringBuilder();
@@ -71,7 +94,45 @@ public class ImportExportPanel extends JPanel {
 		}
 	}
 	
-	private void getCSVData(File file) throws Exception {
+	private void exportFile() {
+		try {
+			errorLabel.setText("");
+			JFileChooser fileChooser = new JFileChooser();
+			
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON Files", "json"));
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+			fileChooser.setAcceptAllFileFilterUsed(false);
+			
+			int result = fileChooser.showSaveDialog(null);
+			
+			if (result != JFileChooser.APPROVE_OPTION) return;
+			
+			File file = fileChooser.getSelectedFile();
+			
+			if (file.getName().endsWith(".csv")) exportCSV(file);
+			else if (file.getName().endsWith(".json")) exportJSON(file);
+			else {
+				String name = file.getName();
+				int dotIndex = name.lastIndexOf('.');
+
+				if (dotIndex != -1) {
+				    name = name.substring(0, dotIndex);
+				}
+
+				file = new File(file.getParent(), name + ".json");
+				
+				exportJSON(file);
+			}
+		} catch (IOException | JsonIOException e) {
+			errorLabel.setText("Error creating file!");
+		} catch (Exception e) {
+			errorLabel.setText(e.getMessage());
+		} finally {
+			errorLabel.revalidate();
+		}
+	}
+	
+	private void importCSV(File file) throws Exception {
 		try (BufferedReader br = new BufferedReader(new FileReader(file))) {
 			String line;
 
@@ -123,26 +184,58 @@ public class ImportExportPanel extends JPanel {
 		}
 	}
 	
-	static class AirportDTO {
+	private void exportCSV(File file) throws Exception {
+		try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
+			bw.write("# AIRPORTS");
+			bw.newLine();
+			bw.write("CODE,NAME,X,Y");
+			bw.newLine();
+			
+			for (Airport a : owner.airports) {
+				StringBuilder sb = new StringBuilder();
+				sb.append(a.getCode()).append(',').append(a.getName()).append(',')
+				.append(a.getX()).append(',').append(a.getY());
+				bw.write(sb.toString());
+				bw.newLine();
+			}
+			
+			bw.write("# FLIGHTS");
+			bw.newLine();
+			bw.write("FROM,TO,DEPARTURE,DURATION");
+			bw.newLine();
+			
+			for (Airport a : owner.airports) {
+				for (Flight f : a.getDepartures()) {
+					StringBuilder sb = new StringBuilder();
+					sb.append(f.getDepartingCode()).append(',').append(f.getArrivingCode()).append(',')
+					.append(f.getDepartureTime().toString()).append(',').append(f.getDuration());
+					bw.write(sb.toString());
+					bw.newLine();
+				}
+			}
+		}
+	}
+	
+	private static class AirportDTO {
 	    String code;
 	    String name;
 	    int x;
 	    int y;
 	}
 
-	static class FlightDTO {
+	private static class FlightDTO {
 	    String from;
 	    String to;
 	    String departure;
 	    int duration;
 	}
 	
-	static class Data {
+	private static class Data {
 		AirportDTO[] airports;
 		FlightDTO[] flights;
 	}
 	
-	private void getJSONData(File file) throws Exception {
+	private void importJSON(File file) throws Exception {
 		Gson gson = new Gson();
 		Data data;
 		
@@ -173,5 +266,9 @@ public class ImportExportPanel extends JPanel {
 	    	}
 			itemNum++;
 		}
+	}
+	
+	private void exportJSON(File file) {
+		
 	}
 }

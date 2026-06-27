@@ -16,6 +16,15 @@ public class Time {
 	}
 	
 	@Override
+	public boolean equals(Object obj) {
+		if (obj == null) return false;
+		if (obj == this) return true;
+		if (!(obj instanceof Time)) return false;
+		Time t = (Time)obj;
+		return hours == t.hours && minutes == t.minutes;
+	}
+	
+	@Override
 	public String toString() {
 		return String.format("%02d:%02d", hours, minutes);
 	}

@@ -29,6 +29,18 @@ public class Airport {
 		return code;
 	}
 	
+	public String getName() {
+		return name;
+	}
+	
+	public int getX() {
+		return x;
+	}
+	
+	public int getY() {
+		return y;
+	}
+	
 	public void addDeparture(Flight dep) {
 		departures.add(dep);
 	}
@@ -43,6 +55,11 @@ public class Airport {
 		if (obj == this) return true;
 		if (!(obj instanceof Airport)) return false;
 		Airport a = (Airport)obj;
+		return name.equals(a.name) && code.equals(a.code) && (x == a.x && y == a.y);
+	}
+	
+	public boolean overlaps(Airport a) {
+		if (a == this) return true;
 		return name.equals(a.name) || code.equals(a.code) || (x == a.x && y == a.y);
 	}
 	

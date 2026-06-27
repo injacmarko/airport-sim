@@ -20,6 +20,24 @@ public class Flight {
 	public String getArrivingCode() {
 		return arriving.getCode();
 	}
+	
+	public Time getDepartureTime() {
+		return departureTime;
+	}
+	
+	public int getDuration() {
+		return duration;
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (obj == null) return false;
+		if (obj == this) return true;
+		if (!(obj instanceof Flight)) return false;
+		Flight f = (Flight)obj;
+		return departing.equals(f.departing) && arriving.equals(f.arriving)
+				&& departureTime.equals(f.departureTime) && duration == f.duration;
+	}
 
 	@Override
 	public String toString() {
