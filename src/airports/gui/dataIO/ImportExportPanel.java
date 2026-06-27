@@ -123,26 +123,26 @@ public class ImportExportPanel extends JPanel {
 		}
 	}
 	
-	private void getJSONData(File file) throws Exception {
-		class AirportDTO {
-		    String code;
-		    String name;
-		    int x;
-		    int y;
-		}
+	static class AirportDTO {
+	    String code;
+	    String name;
+	    int x;
+	    int y;
+	}
 
-		class FlightDTO {
-		    String from;
-		    String to;
-		    String departure;
-		    int duration;
-		}
-		
-		class Data {
-			List<AirportDTO> airports;
-			List<FlightDTO> flights;
-		}
-		
+	static class FlightDTO {
+	    String from;
+	    String to;
+	    String departure;
+	    int duration;
+	}
+	
+	static class Data {
+		AirportDTO[] airports;
+		FlightDTO[] flights;
+	}
+	
+	private void getJSONData(File file) throws Exception {
 		Gson gson = new Gson();
 		Data data;
 		
