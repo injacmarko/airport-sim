@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JButton;
@@ -66,8 +67,7 @@ public class ImportExportPanel extends JPanel {
 			errorLabel.setText("");
 			JFileChooser fileChooser = new JFileChooser();
 
-			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON Files", "json"));
-			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON, CSV", "json", "csv"));
 			fileChooser.setAcceptAllFileFilterUsed(false);
 			
 			int result = fileChooser.showOpenDialog(null);
@@ -99,8 +99,7 @@ public class ImportExportPanel extends JPanel {
 			errorLabel.setText("");
 			JFileChooser fileChooser = new JFileChooser();
 			
-			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON Files", "json"));
-			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+			fileChooser.addChoosableFileFilter(new FileNameExtensionFilter("JSON, CSV", "json", "csv"));
 			fileChooser.setAcceptAllFileFilterUsed(false);
 			
 			int result = fileChooser.showSaveDialog(null);
@@ -231,8 +230,8 @@ public class ImportExportPanel extends JPanel {
 	}
 	
 	private static class Data {
-		AirportDTO[] airports;
-		FlightDTO[] flights;
+		List<AirportDTO> airports;
+		List<FlightDTO> flights;
 	}
 	
 	private void importJSON(File file) throws Exception {
@@ -268,7 +267,35 @@ public class ImportExportPanel extends JPanel {
 		}
 	}
 	
-	private void exportJSON(File file) {
+	private void exportJSON(File file) throws Exception {
+		Data data = new Data();
+		data.airports = new ArrayList<>();
+		data.flights = new ArrayList<>();
 		
+		for (Airport a : owner.airports) {
+			AirportDTO aDTO = new AirportDTO();
+			aDTO.code = a.getCode();
+			aDTO.name = a.getName();
+			aDTO.x = a.getX();
+			aDTO.y = a.getY();
+			
+			data.airports.add(aDTO);
+			
+			for (Flight f : a.getDepartures()) {
+				FlightDTO fDTO = new FlightDTO();
+				fDTO.from = f.getDepartingCode();
+				fDTO.to = f.getArrivingCode();
+				fDTO.departure = f.getDepartureTime().toString();
+				fDTO.duration = f.getDuration();
+				
+				data.flights.add(fDTO);
+			}
+		}
+		
+		Gson gson = new Gson();
+		
+		try (BufferedWriter bw = new BufferedWriter(new FileWriter(file))) {
+			bw.write(gson.toJson(data));
+		}
 	}
 }
