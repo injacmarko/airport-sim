@@ -1,4 +1,4 @@
-package airports.gui;
+package airports.gui.dataIO;
 
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -54,16 +54,11 @@ public class FlightFieldPanel extends JPanel {
 	private void addFlight() {
 		try {
 			errorLabel.setText("");
-			errorLabel.revalidate();
 			String codeFrom = departingField.getText().toUpperCase(),
 					codeTo = arrivingField.getText().toUpperCase();
-			if (codeFrom.length() != 3 || codeTo.length() != 3) throw new Exception("Invalid airport codes!");
-			if (codeFrom.equals(codeTo)) throw new Exception("Cannot create flight to the same airport!");
 			int h = Integer.parseInt(hrsField.getText()),
 					m = Integer.parseInt(minsField.getText()),
 					duration = Integer.parseInt(durationField.getText());
-			if (h < 0 || h > 23 || m < 0 || m > 59) throw new Exception("Invalid time!");
-			if (duration < 0) throw new Exception("Invalid duration!");
 			
 			owner.dataPanel.addFlight(codeFrom, codeTo, h, m, duration);
 			
@@ -74,9 +69,9 @@ public class FlightFieldPanel extends JPanel {
 			durationField.setText("");
 		} catch (NumberFormatException e) {
 			errorLabel.setText("Time and duration have to be numbers!");
-			errorLabel.revalidate();
 		} catch (Exception e) {
 			errorLabel.setText(e.getMessage());
+		} finally {
 			errorLabel.revalidate();
 		}
 	}

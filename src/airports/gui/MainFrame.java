@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import javax.swing.JFrame;
 
 import airports.data.Airport;
+import airports.gui.dataIO.InOutTab;
 
 public class MainFrame extends JFrame {
 	ArrayList<Airport> airports = new ArrayList<>();

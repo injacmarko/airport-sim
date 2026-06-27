@@ -1,4 +1,4 @@
-package airports.gui;
+package airports.gui.dataIO;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -75,13 +75,25 @@ public class DataDisplayPanel extends JPanel {
 		}
 	}
 	
-	public void addAirport(Airport a) throws Exception {
+	public void addAirport(String name, String code, int x, int y) throws Exception {
+		if (name.length() == 0) throw new Exception("Name can't be empty!");
+		if (code.length() != 3) throw new Exception("Code has to be exactly 3 letters!");
+		if (x > 180 || x < -180) throw new Exception("X value has to be between -180 and 180!");
+		if (y > 90 || y < -90) throw new Exception("Y value has to be between -90 and 90!");
+		
+		Airport a = new Airport(name, code, x, y);
 		if (owner.airports.contains(a)) throw new Exception("Airport info overlaps with an existing one!");
 		owner.airports.add(a);
 		airportsDisplay.addElement(a);
 	}
 	
 	public void addFlight(String codeFrom, String codeTo, int h, int m, int duration) throws Exception {
+		if (codeFrom.length() != 3 || codeTo.length() != 3) throw new Exception("Invalid airport codes!");
+		if (codeFrom.equals(codeTo)) throw new Exception("Cannot create flight to the same airport!");
+
+		if (h < 0 || h > 23 || m < 0 || m > 59) throw new Exception("Invalid time!");
+		if (duration < 0) throw new Exception("Invalid duration!");
+		
 		Airport from = null, to = null;
 		int found = 0;
 		for (Airport a : owner.airports) {

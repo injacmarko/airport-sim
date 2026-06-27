@@ -1,4 +1,4 @@
-package airports.gui;
+package airports.gui.dataIO;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -51,18 +51,12 @@ public class AirportFieldPanel extends JPanel {
 	private void addAirport() {
 		try {
 			errorLabel.setText("");
-			errorLabel.revalidate();
 			String name = nameField.getText(),
 					code = codeField.getText().toUpperCase();
-			if (name.length() == 0) throw new Exception("Name can't be empty!");
-			if (code.length() != 3) throw new Exception("Code has to be exactly 3 letters!");
 			int x = Integer.parseInt(xField.getText());
-			if (x > 180 || x < -180) throw new Exception("X value has to be between -180 and 180!");
 			int y = Integer.parseInt(yField.getText());
-			if (y > 90 || y < -90) throw new Exception("Y value has to be between -90 and 90!");
 			
-			Airport newAirport = new Airport(name, code, x, y);
-			owner.dataPanel.addAirport(newAirport);
+			owner.dataPanel.addAirport(name, code, x, y);
 			
 			nameField.setText("");
 			codeField.setText("");
@@ -70,9 +64,9 @@ public class AirportFieldPanel extends JPanel {
 			yField.setText("");
 		} catch (NumberFormatException e) {
 			errorLabel.setText("X and Y have to be numbers!");
-			errorLabel.revalidate();
 		} catch (Exception e) {
 			errorLabel.setText(e.getMessage());
+		} finally {
 			errorLabel.revalidate();
 		}
 	}
