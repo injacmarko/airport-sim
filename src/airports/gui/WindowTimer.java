@@ -67,7 +67,6 @@ public class WindowTimer extends Thread {
 				synchronized (this) {
 					ticks++;
 				}
-				System.out.println(ticks);
 				
 				if (ticks == 55) {
 					cd.setVisible(true);

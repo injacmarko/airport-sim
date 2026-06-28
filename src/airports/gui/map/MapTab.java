@@ -2,6 +2,7 @@ package airports.gui.map;
 
 import java.awt.BorderLayout;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
@@ -11,13 +12,14 @@ import javax.swing.JScrollPane;
 import airports.data.Airport;
 
 public class MapTab extends JPanel {
-	ArrayList<Airport> airports;
-	JPanel checkBoxPanel = new JPanel();
-	Map map;
+	private ArrayList<Airport> airports;
+	private HashMap<Airport, Boolean> airportsMap = new HashMap<>();
+	private JPanel checkBoxPanel = new JPanel();
+	private Map map;
 	
 	public MapTab(ArrayList<Airport> airports) {
 		this.airports = airports;
-		map = new Map(this);
+		map = new Map(airportsMap);
 		setLayout(new BorderLayout());
 
 		checkBoxPanel.setLayout(new BoxLayout(checkBoxPanel, BoxLayout.Y_AXIS));
@@ -31,8 +33,13 @@ public class MapTab extends JPanel {
 		checkBoxPanel.removeAll();
 		
 		for (Airport a : airports) {
+			airportsMap.put(a, true);
 			JCheckBox cb = new JCheckBox(a.toString());
 			cb.setSelected(true);
+			cb.addActionListener((ae) -> {
+				airportsMap.put(a, cb.isSelected());
+				map.repaint();
+			});
 			checkBoxPanel.add(cb);
 		}
 		

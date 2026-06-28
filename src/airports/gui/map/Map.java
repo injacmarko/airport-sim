@@ -2,6 +2,12 @@ package airports.gui.map;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map.Entry;
 
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
@@ -10,14 +16,23 @@ import airports.data.Airport;
 
 public class Map extends JPanel {
 	private MapTab owner;
+	private HashMap<Airport, Boolean> airports = new HashMap<>();
+	private SelectedAirport selected;
 	
 	private double scale;
 	private int offsetX;
 	private int offsetY;
 	private static final int PADDING = 40;
 	
-	public Map(MapTab owner) {
-		this.owner = owner;
+	public Map(HashMap<Airport, Boolean> airports) {
+		this.airports = airports;
+		
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				trySelect(e.getX(), e.getY());
+			}
+		});
 	}
 
 	@Override
@@ -26,16 +41,26 @@ public class Map extends JPanel {
 	    
 	    updateTransform();
 
-	    for (Airport a : owner.airports) {
-	        int x = (int)((a.getX() + 180) * scale) + offsetX;
-	        int y = (int)((90 - a.getY()) * scale) + offsetY;
+	    for (Entry<Airport, Boolean> entry : airports.entrySet()) {
+	    	if (!entry.getValue()) continue;
+	  
+	        int x = mapX(entry.getKey().getX());
+	        int y = mapY(entry.getKey().getY());
 
 	        g.setColor(Color.GRAY);
 	        g.fillRect(x - 3, y - 3, 6, 6);
 
 	        g.setColor(Color.BLACK);
-	        g.drawString(a.getCode(), x + 5, y - 5);
+	        g.drawString(entry.getKey().getCode(), x + 5, y - 5);
 	    }
+	}
+	
+	private int mapX(int x) {
+		return (int)((x + 180) * scale) + offsetX;
+	}
+	
+	private int mapY(int y) {
+		return (int)((90 - y) * scale) + offsetY;
 	}
 
 	private void updateTransform() {
@@ -49,5 +74,23 @@ public class Map extends JPanel {
 	    
 	    offsetX = (int)((getWidth() - 360 * scale) / 2);
 	    offsetY = (int)((getHeight() - 180 * scale) / 2);
+	}
+	
+	private void trySelect(int x, int y) {
+		selected.interrupt();
+		selected = null;
+		
+        int mx = mapX(x);
+        int my = mapY(y);
+        
+        for (Entry<Airport, Boolean> entry : airports.entrySet()) {
+	        int ax = mapX(entry.getKey().getX());
+	        int ay = mapY(entry.getKey().getY());
+	        
+	        if (mx == ax && my == ay) {
+	        	selected = new SelectedAirport(ax, ay, getGraphics());
+	        	selected.start();
+	        }
+        }
 	}
 }
