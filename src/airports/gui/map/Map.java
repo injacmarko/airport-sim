@@ -72,24 +72,30 @@ public class Map extends JPanel {
 
 	    scale = Math.min(scaleX, scaleY);
 	    
-	    offsetX = (int)((getWidth() - 360 * scale) / 2);
-	    offsetY = (int)((getHeight() - 180 * scale) / 2);
+	    offsetX = (int)((w - 360 * scale) / 2);
+	    offsetY = (int)((h - 180 * scale) / 2);
 	}
 	
 	private void trySelect(int x, int y) {
-		selected.interrupt();
-		selected = null;
+		updateTransform();
 		
-        int mx = mapX(x);
-        int my = mapY(y);
+		if (selected != null) selected.interrupt();
+		selected = null;
+        
+        final int R = 10;
         
         for (Entry<Airport, Boolean> entry : airports.entrySet()) {
+        	if (!entry.getValue()) continue;
 	        int ax = mapX(entry.getKey().getX());
 	        int ay = mapY(entry.getKey().getY());
 	        
-	        if (mx == ax && my == ay) {
-	        	selected = new SelectedAirport(ax, ay, getGraphics());
-	        	selected.start();
+	        int dx = x - ax;
+	        int dy = y - ay;
+
+	        if (dx * dx + dy * dy <= R * R) {
+	            selected = new SelectedAirport(ax, ay, getGraphics());
+	            selected.start();
+	            break;
 	        }
         }
 	}

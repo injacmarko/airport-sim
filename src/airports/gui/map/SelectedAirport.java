@@ -10,18 +10,22 @@ public class SelectedAirport extends Thread {
 	public SelectedAirport(int x, int y, Graphics g) {
 		this.x = x;
 		this.y = y;
+		this.g = g;
 	}
 	
 	@Override
 	public void run() {
 		try {
-			while (Thread.interrupted()) {
+			while (!Thread.interrupted()) {
 				paint(Color.RED);
 				sleep(300);
 				paint(Color.GRAY);
 				sleep(1000);
 			}
 		} catch (InterruptedException e) {}
+		finally {
+			paint(Color.GRAY);
+		}
 	}
 	
 	private void paint(Color c) {
