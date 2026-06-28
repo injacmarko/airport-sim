@@ -11,6 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import airports.data.Airport;
+import airports.gui.WindowTimer;
 
 public class AirportFieldPanel extends JPanel {
 	private JTextField nameField = new JTextField(15), codeField = new JTextField(3),

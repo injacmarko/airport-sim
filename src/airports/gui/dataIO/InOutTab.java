@@ -20,6 +20,7 @@ import javax.swing.ListModel;
 
 import airports.data.Airport;
 import airports.data.Flight;
+import airports.gui.WindowTimer;
 
 public class InOutTab extends JPanel {
 	ArrayList<Airport> airports = new ArrayList<>();

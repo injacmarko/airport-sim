@@ -10,9 +10,14 @@ public class Airport {
 	private ArrayList<Flight> departures = new ArrayList<>();
 	private ArrayList<Flight> arrivals = new ArrayList<>();
 	
-	public Airport(String ime, String kod, int x, int y) {
-		this.name = ime;
-		this.code = kod;
+	public Airport(String name, String code, int x, int y) throws Exception {
+		if (name.length() == 0) throw new Exception("Name can't be empty!");
+		if (code.length() != 3) throw new Exception("Code has to be exactly 3 letters!");
+		if (x > 180 || x < -180) throw new Exception("X value has to be between -180 and 180!");
+		if (y > 90 || y < -90) throw new Exception("Y value has to be between -90 and 90!");
+		
+		this.name = name;
+		this.code = code.toUpperCase();
 		this.x = x;
 		this.y = y;
 	}

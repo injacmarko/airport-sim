@@ -4,15 +4,21 @@ public class Time {
 	private int hours;
 	private int minutes;
 	
-	public Time(int hours, int minutes) {
-		this.hours = hours;
-		this.minutes = minutes;
+	public Time(int h, int m) throws Exception {
+		if (h < 0 || h > 23 || m < 0 || m > 59) throw new Exception("Invalid time!");
+		
+		this.hours = h;
+		this.minutes = m;
 	}
 	
 	public Time after(int duration) {
-		int newH = duration / 60;
-		int newM = duration % 60;
-		return new Time(hours+newH, minutes+newM);
+		try {
+			int newM = minutes + duration;
+			int newH = (hours + newM / 60) % 24;
+			newM %= 60;
+			return new Time(newH, newM);
+		} catch (Exception e) {}
+		return null;
 	}
 	
 	@Override

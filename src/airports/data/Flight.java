@@ -6,7 +6,9 @@ public class Flight {
 	private Time departureTime;
 	private int duration;
 	
-	public Flight(Airport departing, Airport arriving, int h, int m, int duration) {
+	public Flight(Airport departing, Airport arriving, int h, int m, int duration) throws Exception {
+		if (duration < 0) throw new Exception("Invalid duration!");
+		
 		this.departing = departing;
 		this.arriving = arriving;
 		this.departureTime = new Time(h, m);
