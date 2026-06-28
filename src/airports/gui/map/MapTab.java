@@ -10,6 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
 import airports.data.Airport;
+import airports.gui.WindowTimer;
 
 public class MapTab extends JPanel {
 	private ArrayList<Airport> airports;
@@ -17,9 +18,9 @@ public class MapTab extends JPanel {
 	private JPanel checkBoxPanel = new JPanel();
 	private Map map;
 	
-	public MapTab(ArrayList<Airport> airports) {
+	public MapTab(ArrayList<Airport> airports, WindowTimer timer) {
 		this.airports = airports;
-		map = new Map(airportsMap);
+		map = new Map(airportsMap, timer);
 		setLayout(new BorderLayout());
 
 		checkBoxPanel.setLayout(new BoxLayout(checkBoxPanel, BoxLayout.Y_AXIS));

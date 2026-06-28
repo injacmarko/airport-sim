@@ -17,7 +17,8 @@ import javax.swing.JTextArea;
 
 public class WindowTimer extends Thread {
 	private int ticks = 0;
-	JFrame owner;
+	private boolean paused = false;
+	private JFrame owner;
 	
 	public WindowTimer(JFrame owner) {
 		this.owner = owner;
@@ -25,6 +26,37 @@ public class WindowTimer extends Thread {
 	
 	public synchronized void reset() {
 		ticks = 0;
+	}
+	
+	public synchronized void pause() {
+		paused = true;
+	}
+	
+	public synchronized void unpause() {
+		paused = false;
+		notify();
+	}
+	
+	@Override
+	public void run() {
+		CloseDialog cd = new CloseDialog();
+		try {
+			while (!Thread.interrupted() && ticks < 60) {
+				sleep(1000);
+				synchronized (this) {
+					ticks++;
+					while (paused) {
+						wait();
+					}
+				}
+				
+				if (ticks == 55) {
+					cd.setVisible(true);
+				}
+			}
+		} catch (InterruptedException e) {}
+		owner.dispose();
+		cd.dispose();
 	}
 	
 	private class CloseDialog extends JDialog {
@@ -56,24 +88,5 @@ public class WindowTimer extends Thread {
 			add(textPanel);
 			add(buttonPanel, BorderLayout.SOUTH);
 		}
-	}
-	
-	@Override
-	public void run() {
-		CloseDialog cd = new CloseDialog();
-		try {
-			while (!Thread.interrupted() && ticks < 60) {
-				sleep(1000);
-				synchronized (this) {
-					ticks++;
-				}
-				
-				if (ticks == 55) {
-					cd.setVisible(true);
-				}
-			}
-		} catch (InterruptedException e) {}
-		owner.dispose();
-		cd.dispose();
 	}
 }

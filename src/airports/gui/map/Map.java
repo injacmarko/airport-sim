@@ -13,19 +13,22 @@ import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
 import airports.data.Airport;
+import airports.gui.WindowTimer;
 
 public class Map extends JPanel {
 	private MapTab owner;
 	private HashMap<Airport, Boolean> airports = new HashMap<>();
 	private SelectedAirport selected;
+	private WindowTimer timer;
 	
 	private double scale;
 	private int offsetX;
 	private int offsetY;
 	private static final int PADDING = 40;
 	
-	public Map(HashMap<Airport, Boolean> airports) {
+	public Map(HashMap<Airport, Boolean> airports, WindowTimer timer) {
 		this.airports = airports;
+		this.timer = timer;
 		
 		addMouseListener(new MouseAdapter() {
 			@Override
@@ -93,9 +96,11 @@ public class Map extends JPanel {
 	        	if (selected != null && selected.matches(ax, ay)) {
 	        		selected.interrupt();
 	        		selected = null;
+	        		timer.unpause();
 	        	} else if (selected == null) {
 		            selected = new SelectedAirport(ax, ay, getGraphics());
 		            selected.start();
+		            timer.pause();
 	            }
 	            break;
 	        }

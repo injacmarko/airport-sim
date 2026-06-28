@@ -30,7 +30,7 @@ public class MainFrame extends JFrame {
 	public MainFrame() {
 		timer = new WindowTimer(this);
 		ioTab = new InOutTab(airports);
-		mapTab = new MapTab(airports);
+		mapTab = new MapTab(airports, timer);
 		
 		Toolkit.getDefaultToolkit().addAWTEventListener(e -> {
 			timer.reset();
