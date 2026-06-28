@@ -23,7 +23,7 @@ import airports.data.Flight;
 import airports.gui.WindowTimer;
 
 public class InOutTab extends JPanel {
-	ArrayList<Airport> airports = new ArrayList<>();
+	ArrayList<Airport> airports;
 	DataDisplayPanel dataPanel = new DataDisplayPanel(this);
 	
 	public InOutTab(ArrayList<Airport> airports) {
