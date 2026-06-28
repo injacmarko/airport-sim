@@ -78,9 +78,6 @@ public class Map extends JPanel {
 	
 	private void trySelect(int x, int y) {
 		updateTransform();
-		
-		if (selected != null) selected.interrupt();
-		selected = null;
         
         final int R = 10;
         
@@ -93,8 +90,13 @@ public class Map extends JPanel {
 	        int dy = y - ay;
 
 	        if (dx * dx + dy * dy <= R * R) {
-	            selected = new SelectedAirport(ax, ay, getGraphics());
-	            selected.start();
+	        	if (selected != null && selected.matches(ax, ay)) {
+	        		selected.interrupt();
+	        		selected = null;
+	        	} else if (selected == null) {
+		            selected = new SelectedAirport(ax, ay, getGraphics());
+		            selected.start();
+	            }
 	            break;
 	        }
         }

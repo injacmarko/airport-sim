@@ -28,6 +28,10 @@ public class SelectedAirport extends Thread {
 		}
 	}
 	
+	public boolean matches(int x, int y) {
+		return this.x == x && this.y == y;
+	}
+	
 	private void paint(Color c) {
 		g.setColor(c);
         g.fillRect(x - 3, y - 3, 6, 6);
