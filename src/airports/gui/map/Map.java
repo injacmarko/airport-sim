@@ -1,6 +1,7 @@
 package airports.gui.map;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -18,7 +19,6 @@ import airports.data.Airport;
 import airports.gui.WindowTimer;
 
 public class Map extends JPanel {
-	private MapTab owner;
 	private HashMap<Airport, Boolean> airports = new HashMap<>();
 	private SelectedAirport selected;
 	private WindowTimer timer;
@@ -26,13 +26,17 @@ public class Map extends JPanel {
 	private double scale;
 	private int offsetX;
 	private int offsetY;
-	private static final int PADDING = 20;
+	private static final double ZOOM = 2.;
+	static final int BASE_WIDTH = 1440;
+	static final int BASE_HEIGHT = 720;
 	
 	private final List<FlightDrawer> activeFlights = new CopyOnWriteArrayList<>();
 	
 	public Map(HashMap<Airport, Boolean> airports, WindowTimer timer) {
 		this.airports = airports;
 		this.timer = timer;
+	    
+	    updateTransform();
 		
 		addMouseListener(new MouseAdapter() {
 			@Override
@@ -45,8 +49,6 @@ public class Map extends JPanel {
 	@Override
 	protected void paintComponent(Graphics g) {
 	    super.paintComponent(g);
-	    
-	    updateTransform();
 
 	    for (Entry<Airport, Boolean> entry : airports.entrySet()) {
 	    	if (!entry.getValue()) continue;
@@ -64,11 +66,26 @@ public class Map extends JPanel {
 	        
 	        g.setColor(Color.BLUE);
 	        for (FlightDrawer d : activeFlights) {
-	            g.fillOval(d.getScreenX() - 3, d.getScreenY() - 3, 6, 6);
+	            g.fillOval(d.getScreenX() - 5, d.getScreenY() - 5, 10, 10);
 	        }
 	    }
 	}
 	
+	public void pauseFlights() {
+		for (FlightDrawer fd : activeFlights) {
+			fd.pause();
+		}
+	}
+	
+	public void unpauseFlights() {
+		for (FlightDrawer fd : activeFlights) {
+			fd.unpause();
+		}
+	}
+
+	public void clearActiveFlights() {
+		activeFlights.clear();
+	}
 
 	public void addActiveFlight(FlightDrawer d) {
 		activeFlights.add(d);
@@ -87,8 +104,10 @@ public class Map extends JPanel {
 	}
 
 	private void updateTransform() {
-	    int w = getWidth() - 2 * PADDING;
-	    int h = getHeight() - 2 * PADDING;
+	    int w = (int) ZOOM * BASE_WIDTH;
+	    int h = (int) ZOOM * BASE_HEIGHT;
+	    
+	    setPreferredSize(new Dimension(w, h));
 	    
 	    double scaleX = w / 360.0;
 	    double scaleY = h / 180.0;
@@ -100,8 +119,6 @@ public class Map extends JPanel {
 	}
 	
 	private void trySelect(int x, int y) {
-		updateTransform();
-        
         final int R = 10;
         
         for (Entry<Airport, Boolean> entry : airports.entrySet()) {

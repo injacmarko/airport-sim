@@ -1,20 +1,19 @@
 package airports.gui.map;
 
-import java.awt.Graphics;
-
 import airports.data.Airport;
 import airports.data.Flight;
 
 public class FlightDrawer extends Thread {
 	private Flight f;
 	private Map map;
-	private int startMinute;
+	private FlightSimulator flightSim;
 	private volatile double lon, lat;
+	private volatile boolean paused = false;
 	
-	public FlightDrawer(Flight f, Map map, int startMinute) {
+	public FlightDrawer(Flight f, Map map, FlightSimulator flightSim) {
 		this.f = f;
 		this.map = map;
-		this.startMinute = startMinute;
+		this.flightSim = flightSim;
 		
 		lon = f.getDeparting().getX();
 		lat = f.getDeparting().getY();
@@ -23,18 +22,23 @@ public class FlightDrawer extends Thread {
 	@Override
 	public void run() {
 		try {
-			int elapsed = 0;
             int duration = f.getDuration();
             Airport from = f.getDeparting(), to = f.getArriving();
 
-            while (elapsed < duration) {
+            int elapsed;
+            while ((elapsed = flightSim.getSimTime() - f.getDepartureTime().toMinutes()) < duration 
+            		&& !Thread.interrupted()) {
                 double t = (double) elapsed / duration;
                 lon = from.getX() + t * (to.getX() - from.getX());
                 lat = from.getY() + t * (to.getY() - from.getY());
                 map.repaint();
 
                 sleep(200);
-                elapsed += 2;
+                synchronized (this) {
+                	while (paused) {
+                		wait();
+                	}
+                }
             }
             lon = to.getX();
             lat = to.getY();
@@ -51,5 +55,14 @@ public class FlightDrawer extends Thread {
 	
     public int getScreenY() {
     	return map.mapY((int) Math.round(lat));
+    }
+    
+    public synchronized void pause() {
+    	paused = true;
+    }
+    
+    public synchronized void unpause() {
+    	paused = false;
+    	notify();
     }
 }

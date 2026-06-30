@@ -20,6 +20,11 @@ public class Time {
 		this.minutes = m;
 	}
 	
+	public Time(int minutes) {
+		this.hours = (minutes / 60) % 24;
+		this.minutes = minutes % 60;
+	}
+	
 	public int toMinutes() {
 		return hours * 60 + minutes;
 	}
