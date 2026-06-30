@@ -7,7 +7,9 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map.Entry;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
@@ -24,7 +26,9 @@ public class Map extends JPanel {
 	private double scale;
 	private int offsetX;
 	private int offsetY;
-	private static final int PADDING = 40;
+	private static final int PADDING = 20;
+	
+	private final List<FlightDrawer> activeFlights = new CopyOnWriteArrayList<>();
 	
 	public Map(HashMap<Airport, Boolean> airports, WindowTimer timer) {
 		this.airports = airports;
@@ -50,19 +54,35 @@ public class Map extends JPanel {
 	        int x = mapX(entry.getKey().getX());
 	        int y = mapY(entry.getKey().getY());
 
-	        g.setColor(Color.GRAY);
+	        if (selected != null && selected.matches(entry.getKey().getX(), entry.getKey().getY()))
+	        	g.setColor(selected.getColor());	
+	        else g.setColor(Color.GRAY);
 	        g.fillRect(x - 3, y - 3, 6, 6);
 
 	        g.setColor(Color.BLACK);
 	        g.drawString(entry.getKey().getCode(), x + 5, y - 5);
+	        
+	        g.setColor(Color.BLUE);
+	        for (FlightDrawer d : activeFlights) {
+	            g.fillOval(d.getScreenX() - 3, d.getScreenY() - 3, 6, 6);
+	        }
 	    }
 	}
 	
-	private int mapX(int x) {
+
+	public void addActiveFlight(FlightDrawer d) {
+		activeFlights.add(d);
+	}
+	
+	public void removeActiveFlight(FlightDrawer d) {
+		activeFlights.remove(d);
+	}
+	
+	public int mapX(int x) {
 		return (int)((x + 180) * scale) + offsetX;
 	}
 	
-	private int mapY(int y) {
+	public int mapY(int y) {
 		return (int)((90 - y) * scale) + offsetY;
 	}
 
@@ -98,7 +118,7 @@ public class Map extends JPanel {
 	        		selected = null;
 	        		timer.unpause();
 	        	} else if (selected == null) {
-		            selected = new SelectedAirport(ax, ay, getGraphics());
+		            selected = new SelectedAirport(entry.getKey().getX(), entry.getKey().getY(), this);
 		            selected.start();
 		            timer.pause();
 	            }

@@ -17,16 +17,19 @@ public class MapTab extends JPanel {
 	private HashMap<Airport, Boolean> airportsMap = new HashMap<>();
 	private JPanel checkBoxPanel = new JPanel();
 	private Map map;
+	private FlightSimulator flightSimulator;
 	
 	public MapTab(ArrayList<Airport> airports, WindowTimer timer) {
 		this.airports = airports;
 		map = new Map(airportsMap, timer);
+		flightSimulator = new FlightSimulator(map);
+		
 		setLayout(new BorderLayout());
 
 		checkBoxPanel.setLayout(new BoxLayout(checkBoxPanel, BoxLayout.Y_AXIS));
 
-		JScrollPane scrollPane = new JScrollPane(checkBoxPanel);
-		add(scrollPane, BorderLayout.EAST);
+		add(new JScrollPane(checkBoxPanel), BorderLayout.EAST);
+		
 		add(map, BorderLayout.CENTER);
 	}
 	
@@ -44,6 +47,7 @@ public class MapTab extends JPanel {
 			checkBoxPanel.add(cb);
 		}
 		
+		flightSimulator.populate(airports);
 		map.repaint();
 	}
 }

@@ -17,7 +17,7 @@ import javax.swing.JTextArea;
 
 public class WindowTimer extends Thread {
 	private int ticks = 0;
-	private boolean paused = false;
+	private volatile boolean paused = false;
 	private JFrame owner;
 	
 	public WindowTimer(JFrame owner) {

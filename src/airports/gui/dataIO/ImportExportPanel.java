@@ -207,7 +207,7 @@ public class ImportExportPanel extends JPanel {
 			for (Airport a : owner.airports) {
 				for (Flight f : a.getDepartures()) {
 					StringBuilder sb = new StringBuilder();
-					sb.append(f.getDepartingCode()).append(',').append(f.getArrivingCode()).append(',')
+					sb.append(f.getDeparting().getCode()).append(',').append(f.getArriving().getCode()).append(',')
 					.append(f.getDepartureTime().toString()).append(',').append(f.getDuration());
 					bw.write(sb.toString());
 					bw.newLine();
@@ -284,8 +284,8 @@ public class ImportExportPanel extends JPanel {
 			
 			for (Flight f : a.getDepartures()) {
 				FlightDTO fDTO = new FlightDTO();
-				fDTO.from = f.getDepartingCode();
-				fDTO.to = f.getArrivingCode();
+				fDTO.from = f.getDeparting().getCode();
+				fDTO.to = f.getArriving().getCode();
 				fDTO.departure = f.getDepartureTime().toString();
 				fDTO.duration = f.getDuration();
 				

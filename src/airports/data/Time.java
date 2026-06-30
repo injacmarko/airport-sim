@@ -4,6 +4,15 @@ public class Time {
 	private int hours;
 	private int minutes;
 	
+	public static int compare(Time t1, Time t2) {
+		if (t1.hours > t2.hours) return 1;
+		else if (t1.hours == t2.hours) {
+			if (t1.minutes > t2.minutes) return 1;
+			else if (t1.minutes == t2.minutes) return 0;
+		}
+		return -1;
+	}
+	
 	public Time(int h, int m) throws Exception {
 		if (h < 0 || h > 23 || m < 0 || m > 59) throw new Exception("Invalid time!");
 		
@@ -11,10 +20,14 @@ public class Time {
 		this.minutes = m;
 	}
 	
+	public int toMinutes() {
+		return hours * 60 + minutes;
+	}
+	
 	public Time after(int duration) {
 		try {
-			int newM = minutes + duration;
-			int newH = (hours + newM / 60) % 24;
+			int newM = this.toMinutes() + duration;
+			int newH = (newM / 60) % 24;
 			newM %= 60;
 			return new Time(newH, newM);
 		} catch (Exception e) {}

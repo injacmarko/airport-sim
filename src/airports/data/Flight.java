@@ -15,12 +15,12 @@ public class Flight {
 		this.duration = duration;
 	}
 
-	public String getDepartingCode() {
-		return departing.getCode();
+	public Airport getDeparting() {
+		return departing;
 	}
 	
-	public String getArrivingCode() {
-		return arriving.getCode();
+	public Airport getArriving() {
+		return arriving;
 	}
 	
 	public Time getDepartureTime() {

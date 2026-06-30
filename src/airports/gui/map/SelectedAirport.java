@@ -5,26 +5,30 @@ import java.awt.Graphics;
 
 public class SelectedAirport extends Thread {
 	private int x, y;
-	private Graphics g;
+	private Map map;
+	private volatile Color color;
 	
-	public SelectedAirport(int x, int y, Graphics g) {
+	public SelectedAirport(int x, int y, Map map) {
 		this.x = x;
 		this.y = y;
-		this.g = g;
+		this.map = map;
 	}
 	
 	@Override
 	public void run() {
 		try {
 			while (!Thread.interrupted()) {
-				paint(Color.RED);
+				color = Color.RED;
+				map.repaint();
 				sleep(300);
-				paint(Color.GRAY);
+				color = Color.GRAY;
+				map.repaint();
 				sleep(1000);
 			}
 		} catch (InterruptedException e) {}
 		finally {
-			paint(Color.GRAY);
+			color = Color.GRAY;
+			map.repaint();
 		}
 	}
 	
@@ -32,8 +36,7 @@ public class SelectedAirport extends Thread {
 		return this.x == x && this.y == y;
 	}
 	
-	private void paint(Color c) {
-		g.setColor(c);
-        g.fillRect(x - 3, y - 3, 6, 6);
+	public Color getColor() {
+		return color;
 	}
 }
